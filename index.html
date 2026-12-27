@@ -245,6 +245,25 @@ input.bad{border-color:#C0392B!important;box-shadow:0 0 0 2px rgba(192,57,43,.25
 .wfb>.strk{display:block}.strk[hidden]{display:none}
 .strk img{display:block;width:100%;max-width:320px;margin:10px auto 0;border-radius:10px;border:1px solid var(--navbd);background:#fff}.strk p{margin:0}.strk p.payw{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--bg)}.strk>div{display:flex;gap:8px;margin-top:8px}
 .shipbox{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid rgba(162,51,37,.3)}.shipbox div{display:flex;justify-content:space-between;gap:12px;font-weight:600}.shipbox div+div{margin-top:4px}.shipbox b{color:var(--ink);text-align:right}.shipbox small{display:block;margin-top:8px;font-size:12px;line-height:1.4;opacity:.8}
+
+.mpov{position:fixed;inset:0;z-index:10000;background:var(--bg)}
+.mpwrap{position:absolute;inset:0 0 230px 0}
+#mpmap{position:absolute;inset:0;z-index:0;background:#e5e3df}
+.mppin{position:absolute;left:50%;top:50%;width:0;height:0;z-index:500;pointer-events:none}
+.mppin::before{content:"";position:absolute;left:-17px;top:-41px;width:34px;height:34px;background:#A23325;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mppin::after{content:"";position:absolute;left:-6px;top:-30px;width:12px;height:12px;border-radius:50%;background:#fff}
+.mpsearch{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;z-index:1000;display:flex;align-items:center;gap:6px;background:var(--card2);color:var(--text);border-radius:28px;padding:6px 8px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.mpsearch input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:600 15px Montserrat,system-ui,sans-serif;padding:8px 4px;outline:0}
+.mpsearch button{border:0;background:transparent;color:var(--ink);font:700 15px Montserrat,system-ui,sans-serif;padding:8px 10px;cursor:pointer}
+.mpsearch #mpback{font-size:28px;line-height:1;padding:2px 10px}
+.mpres{position:absolute;top:calc(env(safe-area-inset-top,0px) + 66px);left:10px;right:10px;z-index:1000;margin:0;padding:4px 0;list-style:none;background:var(--card2);color:var(--text);border-radius:14px;max-height:40vh;overflow:auto;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.mpres li{padding:10px 14px;font-size:14px;cursor:pointer;border-bottom:1px solid rgba(0,0,0,.08)}.mpres li:last-child{border:0}
+.mploc{position:absolute;right:12px;bottom:246px;z-index:1000;width:46px;height:46px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+.mpsheet{position:absolute;left:0;right:0;bottom:0;min-height:230px;z-index:1000;background:var(--card2);color:var(--text);border-radius:20px 20px 0 0;padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+.mpsheet h3{margin:0 0 8px;font:400 26px Anton,Impact,sans-serif;color:var(--ink);letter-spacing:.3px}
+.mplbl{font-weight:700;font-size:16px;line-height:1.3;min-height:21px}.mpsheet small{display:block;margin-top:4px;opacity:.75}
+.mpov .leaflet-top.leaflet-right{top:70px}
+.mpnote{position:absolute;left:16px;right:16px;top:22%;z-index:600;background:var(--card2);color:var(--text);padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.45;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
@@ -294,7 +313,7 @@ var k=document.createElement('span');k.className='in';k.style.setProperty('--i',
 <div class="opts"><label><input type="radio" name="mt" value="Ambil sendiri" checked>Ambil sendiri</label><label><input type="radio" name="mt" value="Diantar">Diantar</label></div>
 <div id="almt" hidden><label class="f" for="alamat">Alamat pengantaran</label><input type="text" id="alamat" autocomplete="street-address" placeholder="Detail alamat / patokan (opsional)">
 <div class="share"><span class="f" style="margin-top:14px">Bagikan lokasi pengantaran</span>
-<button class="loc" id="gps" type="button">Bagikan lokasi saya</button>
+<button class="loc" id="gps" type="button">Bagikan lokasi saya</button> <button class="loc" id="pickmap" type="button" style="margin-left:6px">Pilih titik di peta</button>
 <span class="coord" id="iosnote" hidden>Di iPhone, Safari akan menanyakan izin lokasi. Ketuk <b>Izinkan</b> agar lokasi terkirim.</span>
 <span class="coord" id="coord" role="status">Belum ada lokasi dibagikan</span>
 <div class="lokhelp" id="lokhelp" hidden></div></div>
@@ -313,6 +332,13 @@ var k=document.createElement('span');k.className='in';k.style.setProperty('--i',
 <div class="foot"><div><small>Total Pembayaran</small><b id="tt"></b></div><button class="wa" id="wa" type="button">Pesan via WhatsApp</button></div>
 </div>
 </div></div>
+<div class="mpov" id="mpov" hidden role="dialog" aria-label="Pilih titik pengantaran">
+<div class="mpwrap"><div id="mpmap"></div><div class="mppin" aria-hidden="true"></div><div class="mpnote" id="mpnote" hidden>Gambar peta belum bisa ditampilkan. Pastikan internet aktif dan buka halaman ini langsung di browser (bukan di pratinjau atau aplikasi lain). Kamu tetap bisa menutup peta, lalu menekan <b>Bagikan lokasi saya</b> atau menulis alamat.</div></div>
+<div class="mpsearch"><button id="mpback" type="button" aria-label="Kembali">&lsaquo;</button><input id="mpq" type="search" placeholder="Masukkan alamat untuk pencarian" autocomplete="off" enterkeyhint="search"><button id="mpgo" type="button">Cari</button></div>
+<ul class="mpres" id="mpres" hidden></ul>
+<button class="mploc" id="mploc" type="button" aria-label="Gunakan lokasi saya">&#10148;</button>
+<div class="mpsheet"><h3>Antar ke mana</h3><div class="mplbl" id="mplbl">Geser peta untuk memilih titik</div><small id="mpco"></small><button class="go" id="mpdone" type="button" style="width:100%;margin-top:12px">Selesai</button></div>
+</div>
 <div class="ov" id="sov" hidden><div class="sheet pgd" role="dialog" aria-modal="true" aria-labelledby="sst">
 <div class="dtop"><button class="bk" id="sclose" type="button" aria-label="Kembali">&lsaquo;</button><span>Detail Menu</span></div>
 <div class="dimg"><img id="dimg" alt=""></div>
@@ -607,7 +633,7 @@ $('wa').onclick=function(){
  if(mt==='Diantar'&&!pos&&!al){err.textContent='Bagikan lokasi kamu atau isi alamat pengantaran.';$('gps').focus();return}
  var c=calc(),L=[];
  L.push('*PESANAN GULAVA FOOD & DRINK*','','Nama: '+nama,'Pengambilan: '+mt,'Pembayaran: '+(document.querySelector('input[name=pay]:checked').value==='QRIS'?'QRIS (bukti bayar dikirim di chat ini)':'Cash'));
- if(mt==='Diantar'){L.push('Alamat: '+(al||'-'));if(pos)L.push('Lokasi: https://www.google.com/maps?q='+pos.lat.toFixed(6)+','+pos.lng.toFixed(6));if(c.ongkir)L.push('Jarak: '+String(c.km).replace('.',',')+' km'+(ship&&ship.src==='alamat'?' (perkiraan dari alamat)':''),'Ongkir (acuan tarif Maxim): '+rp(c.ongkir));else L.push('Ongkir: dikonfirmasi admin')}
+ if(mt==='Diantar'){L.push('Alamat: '+(al||'-'));if(pos)L.push('Lokasi: https://www.google.com/maps?q='+pos.lat.toFixed(6)+','+pos.lng.toFixed(6)+(pos.pick?' (titik dipilih di peta)':(pos.acc?' (akurasi \u00b1'+pos.acc+' m)':'')));if(c.ongkir)L.push('Jarak: '+String(c.km).replace('.',',')+' km'+(ship&&ship.src==='alamat'?' (perkiraan dari alamat)':''),'Ongkir (acuan tarif Maxim): '+rp(c.ongkir));else L.push('Ongkir: dikonfirmasi admin')}
  L.push('','*Pesanan:*');
  Object.keys(cart).forEach(function(id,i){var it=items[bk(id)];L.push((i+1)+'. '+it.label+' x'+cart[id]+' = '+rp(unit(id)*cart[id]));if(it.food)L.push('   Saus: '+(sk(id).length?sk(id).join(', '):'-'));if(nt(id))L.push('   Catatan: '+nt(id))});
  L.push('');
@@ -642,7 +668,7 @@ function updShip(){
  if(!ship){$('shkm').textContent='-';$('shfee').textContent='Dikonfirmasi lewat WhatsApp';$('shnote').textContent='Ketik alamat atau bagikan lokasi, jarak dan ongkir terhitung otomatis.';return}
  $('shkm').textContent=ship.km.toFixed(1).replace('.',',')+' km';
  $('shfee').textContent=rp(ship.fee);
- $('shnote').textContent=(ship.src==='alamat'?'Dihitung otomatis dari alamat yang diketik (perkiraan), bagikan lokasi agar lebih akurat. ':'Dihitung otomatis dari lokasi yang dibagikan. ')+'Ongkir mengikuti acuan tarif Maxim Delivery, tarif final bisa sedikit berbeda saat driver dipesan.';
+ $('shnote').textContent=(ship.src==='alamat'?'Dihitung otomatis dari alamat yang diketik (perkiraan), pilih titik di peta atau bagikan lokasi agar lebih akurat. ':(ship.src==='peta'?'Dihitung otomatis dari titik yang dipilih di peta. ':'Dihitung otomatis dari lokasi yang dibagikan. '))+'Ongkir mengikuti acuan tarif Maxim Delivery, tarif final bisa sedikit berbeda saat driver dipesan.';
 }
 function shipFrom(lat,lng,src){
  var km0=hav(STORE.lat,STORE.lng,lat,lng)*ONGKIR.road,key=lat+','+lng;
@@ -654,7 +680,7 @@ function shipFrom(lat,lng,src){
   .catch(function(){clearTimeout(to)});
 }
 function shipFromPos(){
- if(pos){shipFrom(pos.lat,pos.lng,'lokasi');return}
+ if(pos){shipFrom(pos.lat,pos.lng,pos.pick?'peta':'lokasi');return}
  if(geo){shipFrom(geo.lat,geo.lng,'alamat');return}
  ship=null;updShip();render();
 }
@@ -676,6 +702,85 @@ function geoAddr(){
  },900);
 }
 $('alamat').addEventListener('input',geoAddr);
+
+var mp=null,mpPt=null,mpName='',mpTO=null,mpRq=0;
+function loadLeaflet(cb){
+ if(window.L){cb();return}
+ var l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(l);
+ var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';sc.onload=cb;
+ sc.onerror=function(){$('mpov').hidden=true;toast('Peta gagal dimuat. Cek koneksi internet lalu coba lagi.')};
+ document.head.appendChild(sc);
+}
+function mpMoved(){
+ if(!mp)return;
+ var c=mp.getCenter();mpPt={lat:c.lat,lng:c.lng};
+ $('mpco').textContent='Titik: '+c.lat.toFixed(6)+', '+c.lng.toFixed(6);
+ clearTimeout(mpTO);mpTO=setTimeout(function(){mpReverse(c.lat,c.lng)},600);
+}
+function mpReverse(lat,lng){
+ var rq=++mpRq;$('mplbl').textContent='Mencari nama lokasi...';
+ fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=id&lat='+lat+'&lon='+lng)
+  .then(function(r){return r.json()}).then(function(j){
+   if(rq!==mpRq)return;
+   var a=(j&&j.address)||{},nm=[a.road||a.pedestrian||a.neighbourhood||'',a.suburb||a.village||''].filter(Boolean).join(', ')||(j&&j.display_name&&j.display_name.split(',').slice(0,2).join(','))||'Titik di peta';
+   mpName=nm;$('mplbl').textContent=nm;
+  }).catch(function(){if(rq===mpRq){mpName='';$('mplbl').textContent='Titik di peta'}});
+}
+var TILES=[
+ {u:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',o:{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}},
+ {u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',o:{maxZoom:19,attribution:'&copy; OpenStreetMap',referrerPolicy:'origin'}},
+ {u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',o:{maxZoom:19,attribution:'Tiles &copy; Esri'}}
+],tLayer=null,tIdx=-1,tErr=0,tOk=0;
+function useTiles(i){
+ if(tLayer){mp.removeLayer(tLayer);tLayer=null}
+ if(i>=TILES.length){$('mpnote').hidden=false;return}
+ tIdx=i;tErr=0;tOk=0;
+ tLayer=L.tileLayer(TILES[i].u,TILES[i].o).addTo(mp);
+ tLayer.on('tileload',function(){tOk++;$('mpnote').hidden=true});
+ tLayer.on('tileerror',function(){tErr++;if(tOk===0&&tErr>=4&&tIdx===i)useTiles(i+1)});
+}
+function openMap(){
+ $('mpov').hidden=false;$('mpres').hidden=true;$('mplbl').textContent='Memuat peta...';
+ loadLeaflet(function(){
+  var c=pos?[pos.lat,pos.lng]:(geo?[geo.lat,geo.lng]:[STORE.lat,STORE.lng]);
+  if(!mp){
+   mp=L.map('mpmap',{zoomControl:false,attributionControl:true}).setView(c,17);
+   useTiles(0);
+   L.control.zoom({position:'topright'}).addTo(mp);
+   mp.on('move',function(){var m=mp.getCenter();$('mpco').textContent='Titik: '+m.lat.toFixed(6)+', '+m.lng.toFixed(6)});
+   mp.on('moveend',mpMoved);
+  }else{mp.setView(c,17);if(!$('mpnote').hidden)useTiles(0)}
+  setTimeout(function(){mp.invalidateSize();mpMoved()},60);
+ });
+}
+function mpSearch(){
+ var q=$('mpq').value.trim();if(q.length<3)return;
+ var ul=$('mpres');ul.hidden=false;ul.innerHTML='<li>Mencari...</li>';
+ fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&countrycodes=id&accept-language=id&q='+encodeURIComponent(q+', Makassar'))
+  .then(function(r){return r.json()}).then(function(j){
+   if(!j||!j.length){ul.innerHTML='<li>Alamat tidak ditemukan. Coba nama jalan atau tempat lain.</li>';return}
+   ul.innerHTML='';
+   j.forEach(function(x){var li=document.createElement('li');li.textContent=x.display_name.split(',').slice(0,3).join(',');
+    li.onclick=function(){ul.hidden=true;mp.setView([+x.lat,+x.lon],18)};ul.appendChild(li)});
+  }).catch(function(){ul.innerHTML='<li>Pencarian belum bisa dilakukan sekarang.</li>'});
+}
+$('pickmap').onclick=openMap;
+$('mpback').onclick=function(){$('mpov').hidden=true};
+$('mpgo').onclick=mpSearch;
+$('mpq').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();mpSearch()}});
+$('mploc').onclick=function(){
+ if(!navigator.geolocation||!mp){toast('Lokasi tidak tersedia di perangkat ini.');return}
+ $('mplbl').textContent='Mencari lokasi kamu...';
+ navigator.geolocation.getCurrentPosition(function(p){mp.setView([p.coords.latitude,p.coords.longitude],18)},function(){toast('Izin lokasi belum diberikan.');mpMoved()},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+$('mpdone').onclick=function(){
+ if(!mpPt)return;
+ pos={lat:mpPt.lat,lng:mpPt.lng,acc:0,pick:true};
+ var c=$('coord');c.className='coord ok';c.textContent='Titik dipilih di peta ('+pos.lat.toFixed(5)+', '+pos.lng.toFixed(5)+')';
+ $('lokhelp').hidden=true;$('err').textContent='';
+ if(mpName&&!$('alamat').value.trim())$('alamat').value=mpName;
+ $('mpov').hidden=true;shipFromPos();
+};
 var UA=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
 var inApp=isIOS&&(/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat|MicroMessenger|Twitter/.test(UA)||!/Safari\//.test(UA));
 function copyLink(btn){
@@ -710,23 +815,38 @@ function locError(err){
  }
 }
 function gotPos(p){
- pos={lat:p.coords.latitude,lng:p.coords.longitude};
- var c=$('coord');c.className='coord ok';c.textContent='Lokasi terbagikan ('+pos.lat.toFixed(5)+', '+pos.lng.toFixed(5)+')';
- $('lokhelp').hidden=true;$('err').textContent='';shipFromPos();
+ pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0)};
+ var c=$('coord');c.className='coord ok';c.textContent='Lokasi terbagikan ('+pos.lat.toFixed(5)+', '+pos.lng.toFixed(5)+')'+(pos.acc?' \u00b1'+pos.acc+' m':'');
+ var h=$('lokhelp');
+ if(pos.acc>100){h.hidden=false;h.innerHTML='<p>Akurasi lokasi masih rendah (\u00b1'+pos.acc+' m), jarak dan ongkir bisa meleset. Aktifkan GPS atau Lokasi akurasi tinggi, pindah ke tempat terbuka, lalu ketuk <b>Bagikan lokasi saya</b> lagi. Atau tulis alamat selengkapnya.</p>'}
+ else h.hidden=true;
+ $('err').textContent='';shipFromPos();
 }
 function askLoc(){
  var c=$('coord');c.className='coord';$('lokhelp').hidden=true;
  if(!navigator.geolocation){c.textContent='Browser tidak mendukung lokasi.';showHelp('<p>Isi alamat pengantaran secara manual.</p>');return}
  c.textContent='Menunggu izin lokasi...';
  // Dipanggil langsung dari ketukan pengguna (wajib di Safari iPhone agar muncul dialog izin).
- // iPhone lebih cepat dengan akurasi biasa dulu, lalu akurasi tinggi bila gagal.
- var firstOpt=isIOS?{enableHighAccuracy:false,timeout:20000,maximumAge:30000}:{enableHighAccuracy:true,timeout:10000};
- navigator.geolocation.getCurrentPosition(function(p){gotPos(p)},function(err){
-  if(err&&err.code===1){locError(err);return}
+ // Pantau GPS beberapa detik dan ambil titik paling akurat, berhenti lebih awal bila akurasi sudah di bawah 25 m.
+ var best=null,wid=null,done=false,tmo=null;
+ function stop(){clearTimeout(tmo);if(wid!==null){try{navigator.geolocation.clearWatch(wid)}catch(x){}wid=null}}
+ function finish(){
+  if(done)return;done=true;stop();
+  if(best){gotPos(best);return}
   c.textContent='Mencoba lagi...';
-  var secondOpt=isIOS?{enableHighAccuracy:true,timeout:20000,maximumAge:0}:{enableHighAccuracy:false,timeout:15000,maximumAge:60000};
-  navigator.geolocation.getCurrentPosition(gotPos,locError,secondOpt);
- },firstOpt);
+  navigator.geolocation.getCurrentPosition(gotPos,locError,{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+ }
+ wid=navigator.geolocation.watchPosition(function(p){
+  if(done)return;
+  var first=!best;if(!best||p.coords.accuracy<best.coords.accuracy)best=p;
+ if(first){clearTimeout(tmo);tmo=setTimeout(finish,7000)}
+  c.textContent='Mencari titik terakurat... (\u00b1'+Math.round(best.coords.accuracy)+' m)';
+  if(best.coords.accuracy<=25)finish();
+ },function(err){
+  if(done)return;
+  if(err&&err.code===1){done=true;stop();locError(err)}
+ },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ tmo=setTimeout(finish,30000); // batas aman bila izin lokasi tidak dijawab
 }
 // Wajib dipanggil langsung dari ketukan (tanpa menunggu promise) supaya Safari iPhone menampilkan dialog izin.
 $('gps').onclick=askLoc;
