@@ -727,7 +727,6 @@ function mpReverse(lat,lng){
   }).catch(function(){if(rq===mpRq){mpName='';$('mplbl').textContent='Titik di peta'}});
 }
 var TILES=[
- {u:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',o:{subdomains:'abcd',maxZoom:19,attribution:'&copy; OpenStreetMap &copy; CARTO'}},
  {u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',o:{maxZoom:19,attribution:'&copy; OpenStreetMap',referrerPolicy:'origin'}},
  {u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',o:{maxZoom:19,attribution:'Tiles &copy; Esri'}}
 ],tLayer=null,tIdx=-1,tErr=0,tOk=0;
